@@ -758,7 +758,7 @@ function CTA() {
         </Reveal>
         <Reveal delay={170}>
           <p style={{ fontSize: mobile ? 15 : 18, color: "rgba(255,255,255,0.74)", lineHeight: 1.7, marginBottom: "2rem" }}>
-            Join thousands of BBA &amp; MBA students already getting guidance from India's top professionals.
+            Join thousands of MBA students already getting guidance from India's top professionals.
           </p>
         </Reveal>
         <Reveal delay={250}>
