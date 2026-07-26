@@ -1,7 +1,7 @@
-import { useState, useEffect, useRef } from "react";
-import { Users, Briefcase, MessageSquareText, Target, TrendingUp, Lightbulb, ClipboardCheck, GraduationCap, Building2, Award, X } from "lucide-react";
+import { useState, useEffect, useRef, createContext, useContext } from "react";
+import { Users, Briefcase, MessageSquareText, Target, TrendingUp, Lightbulb, ClipboardCheck, GraduationCap, Building2, Award, X, Moon, Sun } from "lucide-react";
 // ─── Design Tokens ────────────────────────────────────────────────────────────
-const c = {
+const lightColors = {
   fontDisplay:  "'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif",
   fontBody:     "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
   violet:       "#2563EB",
@@ -26,12 +26,35 @@ const c = {
   borderMid:    "#D1D5DB",
   bg:           "#FAFAFA",
   white:        "#FFFFFF",
+  cardBg:       "#FFFFFF",
+  navBg:        "rgba(255,255,255,0.95)",
   gradHero:     "linear-gradient(135deg, #1E3A8A 0%, #2563EB 50%, #06B6D4 100%)",
   gradPrimary:  "linear-gradient(135deg, #2563EB 0%, #06B6D4 100%)",
   gradAmber:    "linear-gradient(135deg, #0EA5E9 0%, #2563EB 100%)",
   gradTeal:     "linear-gradient(135deg, #14B8A6 0%, #06B6D4 100%)",
   gradRose:     "linear-gradient(135deg, #06B6D4 0%, #3B82F6 100%)",
 };
+
+const darkColors = {
+  ...lightColors,
+  violetLight:  "rgba(37,99,235,0.16)",
+  violetMid:    "rgba(37,99,235,0.35)",
+  amberLight:   "rgba(14,165,233,0.16)",
+  roseLight:    "rgba(6,182,212,0.16)",
+  tealLight:    "rgba(20,184,166,0.16)",
+  tealMid:      "rgba(20,184,166,0.35)",
+  text:         "#F1F5F9",
+  textMuted:    "#94A3B8",
+  textLight:    "#64748B",
+  border:       "#1E293B",
+  borderMid:    "#334155",
+  bg:           "#0B1220",
+  cardBg:       "#111827",
+  navBg:        "rgba(11,18,32,0.9)",
+};
+
+const ThemeContext = createContext({ ...lightColors, dark: false, toggleDark: () => {} });
+function useTheme() { return useContext(ThemeContext); }
 
 function useWidth() {
   const [w, setW] = useState(390);
@@ -43,6 +66,7 @@ function useWidth() {
   }, []);
   return w;
 }
+
 
 // ─── Scroll reveal wrapper ────────────────────────────────────────────────────
 function Reveal({ children, delay = 0, y = 22, style = {} }) {
@@ -92,16 +116,16 @@ const FEATURES = [
 ];
 
 const EXPERTS = [
-  { initials: "AK", name: "Ananya Kapoor", role: "Senior Manager, Deloitte", tag: "Consulting", grad: c.gradPrimary },
-  { initials: "RS", name: "Rohan Sharma",  role: "Product Lead, Flipkart",   tag: "Product",    grad: c.gradTeal    },
-  { initials: "PM", name: "Priya Mehta",   role: "Finance Analyst, HDFC",    tag: "Finance",    grad: c.gradRose    },
-  { initials: "VN", name: "Vikram Nair",   role: "Brand Manager, HUL",       tag: "Marketing",  grad: c.gradAmber   },
+  { initials: "AK", name: "Ananya Kapoor", role: "Senior Manager, Deloitte", tag: "Consulting", grad: lightColors.gradPrimary },
+  { initials: "RS", name: "Rohan Sharma",  role: "Product Lead, Flipkart",   tag: "Product",    grad: lightColors.gradTeal    },
+  { initials: "PM", name: "Priya Mehta",   role: "Finance Analyst, HDFC",    tag: "Finance",    grad: lightColors.gradRose    },
+  { initials: "VN", name: "Vikram Nair",   role: "Brand Manager, HUL",       tag: "Marketing",  grad: lightColors.gradAmber   },
 ];
 
 const STEPS = [
-  { title: "Register through the Website",  desc: "Sign up using the registration link or QR code avaliable on the Website.", color: c.violet, bg: c.violetLight },
-  { title: "Pick Up Your Career Track",        desc: "Choose the career track you want to specialize in and start your learning journey.", color: c.teal, bg: c.tealLight },
-  { title: "Get Your Live Project Brief & Begin",    desc: "Attend the orientation, Receive your project brief, and begin working on a real industry challenge.", color: c.rose, bg: c.roseLight },
+  { title: "Register through the Website",  desc: "Sign up using the registration link or QR code avaliable on the Website.", colorKey: "violet", bgKey: "violetLight" },
+  { title: "Pick Up Your Career Track",        desc: "Choose the career track you want to specialize in and start your learning journey.", colorKey: "teal", bgKey: "tealLight" },
+  { title: "Get Your Live Project Brief & Begin",    desc: "Attend the orientation, Receive your project brief, and begin working on a real industry challenge.", colorKey: "rose", bgKey: "roseLight" },
 ];
 
 const NAV_LINKS = ["How it works", "Experts", "For students"];
@@ -128,15 +152,6 @@ const CYCLE_WEEKS = [
       "Performance scorecard, certification, and career guidance",
     ],
   },
-];
-
-const EVAL_TABLE = [
-  { param: "Problem Understanding", weight: "10%" },
-  { param: "Research Depth",        weight: "25%" },
-  { param: "Business Logic",        weight: "25%" },
-  { param: "Data Interpretation",   weight: "15%" },
-  { param: "Presentation & Clarity", weight: "15%" },
-  { param: "Innovation",            weight: "10%" },
 ];
 
 const EVAL_ICONS = [
@@ -193,11 +208,30 @@ function Nav() {
   const w = useWidth();
   const mobile = w < 700;
   const [open, setOpen] = useState(false);
+  const c = useTheme();
+
+  const ThemeToggle = ({ style = {} }) => (
+    <button
+      onClick={c.toggleDark}
+      aria-label="Toggle dark mode"
+      style={{
+        width: 38, height: 38, borderRadius: "50%", border: `1.5px solid ${c.border}`,
+        background: c.cardBg, cursor: "pointer", display: "flex",
+        alignItems: "center", justifyContent: "center", flexShrink: 0,
+        color: c.text, transition: "transform 0.2s cubic-bezier(0.16,1,0.3,1)",
+        ...style,
+      }}
+      onMouseEnter={e => { e.currentTarget.style.transform = "scale(1.08)"; }}
+      onMouseLeave={e => { e.currentTarget.style.transform = "scale(1)"; }}
+    >
+      {c.dark ? <Sun size={17} /> : <Moon size={17} />}
+    </button>
+  );
 
   return (
     <nav style={{
       position: "sticky", top: 0, zIndex: 100,
-      background: "rgba(255,255,255,0.95)",
+      background: c.navBg,
       backdropFilter: "blur(16px)",
       borderBottom: `1px solid ${c.border}`,
     }}>
@@ -207,9 +241,9 @@ function Nav() {
         display: "flex", justifyContent: "space-between", alignItems: "center",
       }}>
         <div style={{ display: "flex", alignItems: "center", gap: mobile ? 8 : 10 }}>
-          <LogoMark size={mobile ? 30 : 36} />
+          <LogoMark size={mobile ? 42 : 52} />
           <div style={{ fontSize: mobile ? 20 : 24, fontWeight: 800, letterSpacing: "-0.5px", fontFamily: c.fontDisplay }}>
-            <span style={{ background: c.gradPrimary, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>NEXTA</span>
+            <span style={{ background: c.gradPrimary, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>NEXTAR</span>
             <span style={{ color: c.text }}>IUM</span>
           </div>
         </div>
@@ -219,6 +253,7 @@ function Nav() {
             {NAV_LINKS.map(l => (
               <a key={l} href="#" style={{ fontSize: 15, color: c.textMuted, textDecoration: "none", fontWeight: 500 }}>{l}</a>
             ))}
+            <ThemeToggle />
             <button {...hoverLift(1.04)} style={{ ...btnBase, background: c.gradPrimary, color: c.white, padding: "10px 24px", fontSize: 15, boxShadow: "0 4px 14px rgba(37,99,235,0.3)" }}>
               Join Now ✦
             </button>
@@ -226,15 +261,18 @@ function Nav() {
         )}
 
         {mobile && (
-          <button onClick={() => setOpen(o => !o)} style={{ background: "none", border: "none", cursor: "pointer", fontSize: 22, color: c.text, padding: 4 }}>
-            {open ? "✕" : "☰"}
-          </button>
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <ThemeToggle />
+            <button onClick={() => setOpen(o => !o)} style={{ background: "none", border: "none", cursor: "pointer", fontSize: 22, color: c.text, padding: 4 }}>
+              {open ? "✕" : "☰"}
+            </button>
+          </div>
         )}
       </div>
 
       {mobile && open && (
         <div style={{
-          background: c.white, borderTop: `1px solid ${c.border}`, padding: "1rem 1.25rem",
+          background: c.cardBg, borderTop: `1px solid ${c.border}`, padding: "1rem 1.25rem",
           display: "flex", flexDirection: "column", gap: "1rem",
           animation: "menuSlide 0.25s cubic-bezier(0.16,1,0.3,1)",
         }}>
@@ -260,6 +298,7 @@ function Nav() {
 // ─── Hero ─────────────────────────────────────────────────────────────────────
 function Hero() {
   const w = useWidth();
+  const c = useTheme();
   const mobile = w < 700;
 
   return (
@@ -286,7 +325,7 @@ function Hero() {
             maxWidth: "100%", textAlign: "center",
           }}>
             <span style={{
-              width: 7, height: 7, borderRadius: "50%", background: "#67E8F9", flexShrink: 0,
+              width: 7, height: 7, borderRadius: "50%", background: "#FFFFFF", flexShrink: 0,
               animation: "softPulse 2s ease-in-out infinite",
             }} />
             {mobile ? "Especially for students · 40+ B-schools" : "Zero-cost for students · Trusted by 40+ B-schools"}
@@ -346,6 +385,7 @@ function Hero() {
 // ─── Impact Stats ─────────────────────────────────────────────────────────────
 function Stats() {
   const w = useWidth();
+  const c = useTheme();
   const mobile = w < 600;
   const cols = w < 560 ? 1 : 2;
 
@@ -368,7 +408,7 @@ function Stats() {
 
       <Reveal delay={80}>
         <div style={{
-          background: c.white, borderRadius: 24,
+          background: c.cardBg, borderRadius: 24,
           border: `1px solid ${c.border}`,
           boxShadow: mobile ? "0 4px 16px rgba(0,0,0,0.07)" : "0 10px 40px rgba(0,0,0,0.1)",
           padding: mobile ? "2rem 1.25rem 1.25rem" : "2.75rem 2.5rem 2rem",
@@ -408,17 +448,19 @@ function Stats() {
 }
 
 // ─── Section Header ───────────────────────────────────────────────────────────
-function SectionHeader({ label, title, sub, center = false, accentColor = c.violet, darkBg = false }) {
+function SectionHeader({ label, title, sub, center = false, accentColor = null, darkBg = false }) {
   const w = useWidth();
+  const c = useTheme();
+  const resolvedAccent = accentColor || c.violet;
   const mobile = w < 700;
   return (
     <div style={{ textAlign: center ? "center" : "left", marginBottom: mobile ? "1.75rem" : "2.5rem" }}>
       <span style={{
         display: "inline-block", fontSize: 11, fontWeight: 700, letterSpacing: "0.12em",
-        textTransform: "uppercase", color: accentColor,
-        background: `${accentColor}20`, padding: "5px 14px",
+        textTransform: "uppercase", color: resolvedAccent,
+        background: `${resolvedAccent}20`, padding: "5px 14px",
         borderRadius: 24, marginBottom: "0.85rem",
-        border: `1px solid ${accentColor}35`,
+        border: `1px solid ${resolvedAccent}35`,
       }}>{label}</span>
       <h2 style={{
         fontSize: mobile ? 24 : 38, fontWeight: 800,
@@ -452,6 +494,7 @@ const LEARNING_STEPS = [
 // ─── Learning Framework ───────────────────────────────────────────────────────
 function LearningFramework() {
   const w = useWidth();
+  const c = useTheme();
   const mobile = w < 700;
   const cols = w < 560 ? 1 : w < 980 ? 2 : 3;
 
@@ -466,7 +509,7 @@ function LearningFramework() {
               <div
                 {...hoverLift(1.02)}
                 style={{
-                  background: c.white, border: `1.5px solid ${c.violet}30`,
+                  background: c.cardBg, border: `1.5px solid ${c.violet}30`,
                   borderRadius: 16, padding: mobile ? "1.25rem" : "1.5rem 1.5rem 1.5rem 1.25rem",
                   display: "flex", gap: 14, alignItems: "flex-start",
                   position: "relative", overflow: "hidden",
@@ -499,6 +542,7 @@ function LearningFramework() {
 // ─── Features ─────────────────────────────────────────────────────────────────
 function Features() {
   const w = useWidth();
+  const c = useTheme();
   const mobile = w < 700;
   const cols = w < 500 ? 1 : w < 1000 ? 2 : 3;
 
@@ -510,7 +554,7 @@ function Features() {
         <div style={{ display: "grid", gridTemplateColumns: `repeat(${cols}, 1fr)`, gap: mobile ? 12 : 20 }}>
           {FEATURES.map(({ icon, title, desc, color, bg }) => (
             <div key={title} style={{
-              background: c.white, border: `1.5px solid ${c.border}`,
+              background: c.cardBg, border: `1.5px solid ${c.border}`,
               borderRadius: 20, padding: mobile ? "1.25rem" : "1.75rem",
               transition: "box-shadow 0.25s, transform 0.25s, border-color 0.25s",
             }}
@@ -550,6 +594,7 @@ function Features() {
 // ─── Experts ──────────────────────────────────────────────────────────────────
 function Experts() {
   const w = useWidth();
+  const c = useTheme();
   const mobile = w < 700;
   const cols = w < 500 ? 2 : w < 900 ? 2 : 4;
 
@@ -590,11 +635,12 @@ function Experts() {
 // ─── Project Cycle ────────────────────────────────────────────────────────────
 function ProjectCycle() {
   const w = useWidth();
+  const c = useTheme();
   const mobile = w < 700;
   const cols = mobile ? 1 : 3;
 
   return (
-    <section style={{ background: c.white, padding: mobile ? "3rem 1.25rem" : "6rem 3rem" }}>
+    <section style={{ background: c.cardBg, padding: mobile ? "3rem 1.25rem" : "6rem 3rem" }}>
       <div style={{ maxWidth: 1400, margin: "0 auto" }}>
         <SectionHeader center label="Project cycle" title="Every project follows the same disciplined cadence"
           sub="From orientation to a certified, expert-reviewed outcome — regardless of specialization." />
@@ -639,53 +685,28 @@ function ProjectCycle() {
 
         <SectionHeader label="Evaluation & recognition" title="How your work gets scored" accentColor={c.rose} />
 
-        <div style={{ display: "grid", gridTemplateColumns: mobile ? "1fr" : "1.1fr 1fr", gap: mobile ? 24 : 40, alignItems: "start" }}>
-          <div style={{ display: "grid", gridTemplateColumns: mobile ? "repeat(2, 1fr)" : "repeat(4, 1fr)", gap: mobile ? 10 : 16 }}>
-            {EVAL_ICONS.map(({ Icon, label }, i) => (
-              <Reveal key={label} delay={i * 80} y={14}>
+        <div style={{ display: "grid", gridTemplateColumns: mobile ? "repeat(2, 1fr)" : "repeat(4, 1fr)", gap: mobile ? 10 : 16 }}>
+          {EVAL_ICONS.map(({ Icon, label }, i) => (
+            <Reveal key={label} delay={i * 80} y={14}>
+              <div style={{
+                background: c.violetLight, border: `1.5px solid ${c.violet}22`,
+                borderRadius: 16, padding: mobile ? "1rem 0.85rem" : "1.5rem 1rem",
+                textAlign: "center", transition: "transform 0.2s cubic-bezier(0.16,1,0.3,1)",
+              }}
+                onMouseEnter={e => { e.currentTarget.style.transform = "translateY(-3px)"; }}
+                onMouseLeave={e => { e.currentTarget.style.transform = "translateY(0)"; }}
+              >
                 <div style={{
-                  background: c.violetLight, border: `1.5px solid ${c.violet}22`,
-                  borderRadius: 16, padding: mobile ? "1rem 0.85rem" : "1.5rem 1rem",
-                  textAlign: "center", transition: "transform 0.2s cubic-bezier(0.16,1,0.3,1)",
-                }}
-                  onMouseEnter={e => { e.currentTarget.style.transform = "translateY(-3px)"; }}
-                  onMouseLeave={e => { e.currentTarget.style.transform = "translateY(0)"; }}
-                >
-                  <div style={{
-                    width: 42, height: 42, borderRadius: 12, margin: "0 auto 10px",
-                    background: c.white, display: "flex", alignItems: "center", justifyContent: "center",
-                    border: `1.5px solid ${c.violet}30`,
-                  }}>
-                    <Icon size={20} color={c.violet} strokeWidth={2} />
-                  </div>
-                  <div style={{ fontSize: mobile ? 12 : 13, fontWeight: 600, color: c.text, lineHeight: 1.4 }}>{label}</div>
+                  width: 42, height: 42, borderRadius: 12, margin: "0 auto 10px",
+                  background: c.cardBg, display: "flex", alignItems: "center", justifyContent: "center",
+                  border: `1.5px solid ${c.violet}30`,
+                }}>
+                  <Icon size={20} color={c.violet} strokeWidth={2} />
                 </div>
-              </Reveal>
-            ))}
-          </div>
-
-          <Reveal delay={120} y={14}>
-          <div style={{ borderRadius: 16, overflow: "hidden", border: `1.5px solid ${c.border}` }}>
-            <div style={{
-              display: "grid", gridTemplateColumns: "1fr auto",
-              background: c.violetDeep, color: c.white,
-              fontSize: mobile ? 13 : 14, fontWeight: 700,
-              padding: "12px 18px",
-            }}>
-              <span>Parameter</span><span>Weight</span>
-            </div>
-            {EVAL_TABLE.map(({ param, weight }, i) => (
-              <div key={param} style={{
-                display: "grid", gridTemplateColumns: "1fr auto",
-                padding: "12px 18px", fontSize: mobile ? 13 : 14,
-                background: i % 2 === 0 ? c.white : c.violetLight,
-                color: c.text,
-              }}>
-                <span>{param}</span><span style={{ fontWeight: 700, color: c.violet }}>{weight}</span>
+                <div style={{ fontSize: mobile ? 12 : 13, fontWeight: 600, color: c.text, lineHeight: 1.4 }}>{label}</div>
               </div>
-            ))}
-          </div>
-          </Reveal>
+            </Reveal>
+          ))}
         </div>
       </div>
     </section>
@@ -695,15 +716,19 @@ function ProjectCycle() {
 // ─── How It Works ─────────────────────────────────────────────────────────────
 function HowItWorks() {
   const w = useWidth();
+  const c = useTheme();
   const mobile = w < 700;
   const cols = mobile ? 1 : 3;
 
   return (
-    <section style={{ background: c.white, padding: mobile ? "3rem 1.25rem" : "6rem 3rem" }}>
+    <section style={{ background: c.cardBg, padding: mobile ? "3rem 1.25rem" : "6rem 3rem" }}>
       <div style={{ maxWidth: 1400, margin: "0 auto" }}>
         <SectionHeader center label="How it works" title="Three steps to your next opportunity" />
         <div style={{ display: "grid", gridTemplateColumns: `repeat(${cols}, 1fr)`, gap: mobile ? 12 : 20 }}>
-          {STEPS.map(({ title, desc, color, bg }, i) => (
+          {STEPS.map(({ title, desc, colorKey, bgKey }, i) => {
+            const color = c[colorKey];
+            const bg = c[bgKey];
+            return (
             <Reveal key={title} delay={i * 100}>
               <div
                 style={{
@@ -726,7 +751,8 @@ function HowItWorks() {
                 <p style={{ fontSize: mobile ? 13 : 15, color: c.textMuted, lineHeight: 1.65, margin: 0 }}>{desc}</p>
               </div>
             </Reveal>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>
@@ -736,6 +762,7 @@ function HowItWorks() {
 // ─── CTA ──────────────────────────────────────────────────────────────────────
 function CTA() {
   const w = useWidth();
+  const c = useTheme();
   const mobile = w < 700;
 
   return (
@@ -795,26 +822,41 @@ const MBA_YEARS = ["1st Year", "2nd Year", "Recent Graduate (< 1 yr)"];
 // ─── Registration Drawer (side tab that stays visible while scrolling) ───────
 function RegistrationDrawer({ open, onClose }) {
   const w = useWidth();
+  const c = useTheme();
   const mobile = w < 700;
   const [values, setValues] = useState({ email: "", college: "", contact: "", mbaYear: "" });
   const [focused, setFocused] = useState(null);
+  const [errors, setErrors] = useState({});
   const [submitted, setSubmitted] = useState(false);
 
-  const update = (id, v) => setValues(prev => ({ ...prev, [id]: v }));
+  const REQUIRED_FIELDS = ["email", "college", "contact", "mbaYear"];
+
+  const update = (id, v) => {
+    setValues(prev => ({ ...prev, [id]: v }));
+    if (v.trim()) setErrors(prev => ({ ...prev, [id]: false }));
+  };
+
   const handleSubmit = () => {
-    if (!values.email || !values.college || !values.contact || !values.mbaYear) return;
+    const nextErrors = {};
+    REQUIRED_FIELDS.forEach(id => { nextErrors[id] = !values[id] || !values[id].trim(); });
+    setErrors(nextErrors);
+    if (Object.values(nextErrors).some(Boolean)) return;
     setSubmitted(true);
   };
 
   const inputStyle = (id) => ({
     width: "100%", padding: "12px 14px", fontSize: 14, fontFamily: "inherit",
-    color: c.text, background: c.white,
-    border: `1.5px solid ${focused === id ? c.violet : c.border}`,
+    color: c.text, background: c.cardBg,
+    border: `1.5px solid ${errors[id] ? "#DC2626" : focused === id ? c.violet : c.border}`,
     borderRadius: 10, outline: "none",
-    boxShadow: focused === id ? `0 0 0 4px ${c.violet}18` : "none",
+    boxShadow: errors[id] ? "0 0 0 4px rgba(220,38,38,0.12)" : focused === id ? `0 0 0 4px ${c.violet}18` : "none",
     transition: "all 0.15s", boxSizing: "border-box",
     cursor: id === "mbaYear" ? "pointer" : "text",
   });
+
+  const errorText = (id, message) => errors[id] ? (
+    <span style={{ display: "block", fontSize: 12, color: "#DC2626", marginTop: 5 }}>{message}</span>
+  ) : null;
 
   return (
     <>
@@ -832,7 +874,7 @@ function RegistrationDrawer({ open, onClose }) {
       <div style={{
         position: "fixed", top: 0, right: 0, height: "100vh",
         width: mobile ? "100%" : 400, maxWidth: "100vw",
-        background: c.white, zIndex: 999,
+        background: c.cardBg, zIndex: 999,
         boxShadow: "-12px 0 40px rgba(0,0,0,0.18)",
         transform: open ? "translateX(0)" : "translateX(100%)",
         transition: "transform 0.3s ease",
@@ -849,7 +891,7 @@ function RegistrationDrawer({ open, onClose }) {
               color: c.white, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center",
             }}
           ><X size={16} /></button>
-          <div style={{ marginBottom: "0.9rem" }}><LogoMark size={34} /></div>
+          <div style={{ marginBottom: "0.9rem" }}><LogoMark size={48} /></div>
           <h2 style={{ fontSize: 21, fontWeight: 800, color: c.white, margin: 0, letterSpacing: "-0.5px" }}>
             Get matched with an expert
           </h2>
@@ -871,40 +913,44 @@ function RegistrationDrawer({ open, onClose }) {
                 We'll reach out to {values.email} with your first expert match shortly.
               </p>
               <button
-                onClick={() => { setSubmitted(false); setValues({ email: "", college: "", contact: "", mbaYear: "" }); }}
+                onClick={() => { setSubmitted(false); setValues({ email: "", college: "", contact: "", mbaYear: "" }); setErrors({}); }}
                 style={{ border: "none", background: "none", color: c.violet, fontSize: 13, fontWeight: 600, cursor: "pointer", textDecoration: "underline" }}
               >Submit another response</button>
             </div>
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
               <label style={{ display: "block" }}>
-                <span style={{ display: "block", fontSize: 13, fontWeight: 600, color: c.text, marginBottom: 6 }}>Email address</span>
-                <input type="email" placeholder="you@example.com" value={values.email}
+                <span style={{ display: "block", fontSize: 13, fontWeight: 600, color: c.text, marginBottom: 6 }}>Email address <span style={{ color: "#DC2626" }}>*</span></span>
+                <input type="email" required placeholder="you@example.com" value={values.email}
                   onFocus={() => setFocused("email")} onBlur={() => setFocused(null)}
                   onChange={e => update("email", e.target.value)} style={inputStyle("email")} />
+                {errorText("email", "Email address is required")}
               </label>
               <label style={{ display: "block" }}>
-                <span style={{ display: "block", fontSize: 13, fontWeight: 600, color: c.text, marginBottom: 6 }}>College name</span>
-                <input type="text" placeholder="e.g. IIM Ahmedabad" value={values.college}
+                <span style={{ display: "block", fontSize: 13, fontWeight: 600, color: c.text, marginBottom: 6 }}>College name <span style={{ color: "#DC2626" }}>*</span></span>
+                <input type="text" required placeholder="e.g. IIM Ahmedabad" value={values.college}
                   onFocus={() => setFocused("college")} onBlur={() => setFocused(null)}
                   onChange={e => update("college", e.target.value)} style={inputStyle("college")} />
+                {errorText("college", "College name is required")}
               </label>
               <label style={{ display: "block" }}>
-                <span style={{ display: "block", fontSize: 13, fontWeight: 600, color: c.text, marginBottom: 6 }}>Contact number</span>
-                <input type="tel" placeholder="+91 98765 43210" value={values.contact}
+                <span style={{ display: "block", fontSize: 13, fontWeight: 600, color: c.text, marginBottom: 6 }}>Contact number <span style={{ color: "#DC2626" }}>*</span></span>
+                <input type="tel" required placeholder="+91 98765 43210" value={values.contact}
                   onFocus={() => setFocused("contact")} onBlur={() => setFocused(null)}
                   onChange={e => update("contact", e.target.value)} style={inputStyle("contact")} />
+                {errorText("contact", "Contact number is required")}
               </label>
               <label style={{ display: "block" }}>
-                <span style={{ display: "block", fontSize: 13, fontWeight: 600, color: c.text, marginBottom: 6 }}>MBA year</span>
+                <span style={{ display: "block", fontSize: 13, fontWeight: 600, color: c.text, marginBottom: 6 }}>MBA year <span style={{ color: "#DC2626" }}>*</span></span>
                 <div style={{ position: "relative" }}>
-                  <select value={values.mbaYear} onFocus={() => setFocused("mbaYear")} onBlur={() => setFocused(null)}
+                  <select required value={values.mbaYear} onFocus={() => setFocused("mbaYear")} onBlur={() => setFocused(null)}
                     onChange={e => update("mbaYear", e.target.value)} style={{ ...inputStyle("mbaYear"), appearance: "none" }}>
                     <option value="" disabled>Select your year</option>
                     {MBA_YEARS.map(y => <option key={y} value={y}>{y}</option>)}
                   </select>
                   <span style={{ position: "absolute", right: 14, top: "50%", transform: "translateY(-50%)", pointerEvents: "none", color: c.textMuted, fontSize: 12 }}>▾</span>
                 </div>
+                {errorText("mbaYear", "Please select your MBA year")}
               </label>
               <button
                 onClick={handleSubmit}
@@ -925,6 +971,7 @@ function RegistrationDrawer({ open, onClose }) {
 // ─── Floating Registration Tab ────────────────────────────────────────────────
 function RegistrationTab({ onClick }) {
   const w = useWidth();
+  const c = useTheme();
   const mobile = w < 700;
   return (
     <button
@@ -948,10 +995,11 @@ function RegistrationTab({ onClick }) {
 // ─── Footer ───────────────────────────────────────────────────────────────────
 function Footer() {
   const w = useWidth();
+  const c = useTheme();
   const mobile = w < 700;
 
   return (
-    <footer style={{ background: c.text, padding: mobile ? "1.5rem 1.25rem" : "2rem 3rem" }}>
+    <footer style={{ background: "#0F172A", padding: mobile ? "1.5rem 1.25rem" : "2rem 3rem" }}>
       <div style={{
         maxWidth: 1400, margin: "0 auto",
         display: "flex", flexDirection: mobile ? "column" : "row",
@@ -959,7 +1007,7 @@ function Footer() {
         gap: mobile ? "0.85rem" : 0,
       }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <LogoMark size={26} />
+          <LogoMark size={36} />
           <span style={{ fontSize: 17, fontWeight: 800, background: c.gradPrimary, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>NEXTARIUM</span>
           <span style={{ marginLeft: 6, fontSize: 13, color: "rgba(255,255,255,0.32)" }}>© 2025</span>
         </div>
@@ -995,26 +1043,33 @@ function GlobalStyle() {
 // ─── Root ─────────────────────────────────────────────────────────────────────
 export default function NextariumLanding() {
   const [regOpen, setRegOpen] = useState(false);
+  const [dark, setDark] = useState(false);
+
+  const palette = dark ? darkColors : lightColors;
+  const themeValue = { ...palette, dark, toggleDark: () => setDark(d => !d) };
 
   return (
-    <div style={{
-      fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-      color: c.text, background: c.bg, minHeight: "100vh",
-      overflowX: "hidden",
-      width: "100%",
-      maxWidth: "100vw",
-    }}>
-      <GlobalStyle />
-      <Nav />
-      <Hero />
-      <Stats />
-      <LearningFramework />
-      <ProjectCycle />
-      <HowItWorks />
-      <CTA />
-      <Footer />
-      <RegistrationTab onClick={() => setRegOpen(true)} />
-      <RegistrationDrawer open={regOpen} onClose={() => setRegOpen(false)} />
-    </div>
+    <ThemeContext.Provider value={themeValue}>
+      <div style={{
+        fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+        color: palette.text, background: palette.bg, minHeight: "100vh",
+        overflowX: "hidden",
+        width: "100%",
+        maxWidth: "100vw",
+        transition: "background 0.3s ease, color 0.3s ease",
+      }}>
+        <GlobalStyle />
+        <Nav />
+        <Hero />
+        <Stats />
+        <LearningFramework />
+        <ProjectCycle />
+        <HowItWorks />
+        <CTA />
+        <Footer />
+        <RegistrationTab onClick={() => setRegOpen(true)} />
+        <RegistrationDrawer open={regOpen} onClose={() => setRegOpen(false)} />
+      </div>
+    </ThemeContext.Provider>
   );
 }
