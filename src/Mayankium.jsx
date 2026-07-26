@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef } from "react";
 import { Users, Briefcase, MessageSquareText, Target, TrendingUp, Lightbulb, ClipboardCheck, GraduationCap, Building2, Award, X } from "lucide-react";
-
 // ─── Design Tokens ────────────────────────────────────────────────────────────
 const c = {
   fontDisplay:  "'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif",
@@ -148,19 +147,29 @@ const EVAL_ICONS = [
 ];
 
 // ─── Logo Mark ────────────────────────────────────────────────────────────────
-function LogoMark({ size = 36 }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+function LogoMark({ size = 64 }) {
+ return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 64 64"
+      xmlns="http://www.w3.org/2000/svg"
+    >
       <defs>
-        <linearGradient id="logoGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#2563EB" />
-          <stop offset="1" stopColor="#06B6D4" />
-        </linearGradient>
+        <clipPath id="logoClip">
+          <rect width="64" height="64" rx="12" />
+        </clipPath>
       </defs>
-      <rect width="36" height="36" rx="10" fill="url(#logoGrad)" />
-      <path d="M9 25.5V11.2c0-.9 1.08-1.36 1.72-.73L18 17.5l7.28-7.03c.64-.63 1.72-.17 1.72.73v14.3"
-        stroke="#FFFFFF" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-      <circle cx="27.5" cy="8.5" r="3" fill="#67E8F9" />
+
+      <image
+        href="WhatsApp Image 2026-07-25 at 11.40.42 PM.jpeg"
+        x="0"
+        y="0"
+        width="64"
+        height="64"
+        clipPath="url(#logoClip)"
+        preserveAspectRatio="xMidYMid meet"
+      />
     </svg>
   );
 }
@@ -200,8 +209,8 @@ function Nav() {
         <div style={{ display: "flex", alignItems: "center", gap: mobile ? 8 : 10 }}>
           <LogoMark size={mobile ? 30 : 36} />
           <div style={{ fontSize: mobile ? 20 : 24, fontWeight: 800, letterSpacing: "-0.5px", fontFamily: c.fontDisplay }}>
-            <span style={{ background: c.gradPrimary, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>Mayank</span>
-            <span style={{ color: c.text }}>ium</span>
+            <span style={{ background: c.gradPrimary, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>NEXTA</span>
+            <span style={{ color: c.text }}>IUM</span>
           </div>
         </div>
 
@@ -280,7 +289,7 @@ function Hero() {
               width: 7, height: 7, borderRadius: "50%", background: "#67E8F9", flexShrink: 0,
               animation: "softPulse 2s ease-in-out infinite",
             }} />
-            {mobile ? "Free for students · 40+ B-schools" : "Zero-cost for students · Trusted by 40+ B-schools"}
+            {mobile ? "Especially for students · 40+ B-schools" : "Zero-cost for students · Trusted by 40+ B-schools"}
           </div>
         </Reveal>
 
@@ -304,7 +313,7 @@ function Hero() {
             maxWidth: 620, margin: mobile ? "0 auto 1.75rem" : "0 auto 2.5rem",
             lineHeight: 1.75,
           }}>
-            Mayankium connects MBA students with verified industry professionals
+            NEXTARIUM connects MBA students with verified industry professionals
             for guidance that actually moves the needle on placement outcomes.
           </p>
         </Reveal>
@@ -342,12 +351,12 @@ function Stats() {
 
   return (
     <div style={{
-      maxWidth: 900, margin: mobile ? "0 auto" : "-2.5rem auto 0",
+      maxWidth: 900, margin: mobile ? "0 auto" : "-2.2rem auto 0",
       padding: mobile ? "1.5rem 1.25rem 0" : "0 3rem",
       position: "relative", zIndex: 10,
     }}>
       <Reveal delay={0} y={12}>
-        <div style={{ textAlign: "center", marginBottom: -18, position: "relative", zIndex: 2 }}>
+        <div style={{ textAlign: "center", position: "relative", zIndex: 2, marginBottom: 12 }}>
           <span style={{
             display: "inline-block", fontSize: 12, fontWeight: 700, letterSpacing: "0.06em",
             color: c.white, background: c.violetDeep,
@@ -548,7 +557,7 @@ function Experts() {
     <section style={{ background: "linear-gradient(180deg, #0B1220 0%, #164E63 100%)", padding: mobile ? "3rem 1.25rem" : "6rem 3rem" }}>
       <div style={{ maxWidth: 1400, margin: "0 auto" }}>
         <SectionHeader center darkBg label="Meet our experts" title="Guidance from people who've been there"
-          sub="Every expert on Mayankium is a working professional, hand-verified by our team." accentColor="#67E8F9" />
+          sub="Every expert on NEXTARIUM is a working professional, hand-verified by our team." accentColor="#67E8F9" />
         <div style={{ display: "grid", gridTemplateColumns: `repeat(${cols}, 1fr)`, gap: mobile ? 12 : 20 }}>
           {EXPERTS.map(({ initials, name, role, tag, grad }) => (
             <div key={name} style={{
@@ -770,10 +779,10 @@ function CTA() {
             justifyContent: "center",
             width: mobile ? "100%" : "auto",
           }}>
-            Join Mayankium  ✦
+            Join Nextarium  ✦
           </button>
           <p style={{ marginTop: "1rem", fontSize: 13, color: "rgba(255,255,255,0.45)" }}>
-            No credit card required · Free forever for students
+            No credit card required · for students
           </p>
         </Reveal>
       </div>
@@ -904,7 +913,7 @@ function RegistrationDrawer({ open, onClose }) {
                   background: c.gradPrimary, color: c.white, fontWeight: 700, fontSize: 14,
                   padding: "13px 20px", boxShadow: `0 8px 24px ${c.violet}33`,
                 }}
-              >Join Mayankium ✦</button>
+              >Join NEXTARIUM ✦</button>
             </div>
           )}
         </div>
@@ -951,7 +960,7 @@ function Footer() {
       }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <LogoMark size={26} />
-          <span style={{ fontSize: 17, fontWeight: 800, background: c.gradPrimary, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>Mayankium</span>
+          <span style={{ fontSize: 17, fontWeight: 800, background: c.gradPrimary, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>NEXTARIUM</span>
           <span style={{ marginLeft: 6, fontSize: 13, color: "rgba(255,255,255,0.32)" }}>© 2025</span>
         </div>
         <div style={{ display: "flex", gap: "1.5rem" }}>
