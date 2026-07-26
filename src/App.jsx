@@ -1,5 +1,6 @@
-import NextariumLanding from './NextariumLandingML.jsx'
+import React from "react";
+import Mayankium from "./Mayankium";
 
 export default function App() {
-  return <NextariumLanding />
+  return <Mayankium/>;
 }
